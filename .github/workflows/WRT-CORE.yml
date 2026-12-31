@@ -206,6 +206,15 @@ jobs:
           cd ./wrt/
 
           make download -j$(nproc)
+    
+      - name: Setup Swap
+        if: ${{ !inputs.WRT_TEST }}
+        run: |
+          sudo fallocate -l 8G /swapfile
+          sudo chmod 600 /swapfile
+          sudo mkswap /swapfile
+          sudo swapon /swapfile
+          free -h
 
       - name: Compile Firmware
         if: ${{ !inputs.WRT_TEST }}
@@ -213,7 +222,7 @@ jobs:
           cd ./wrt/
 
           mkdir -p $GITHUB_WORKSPACE/build-reports
-          make -j$(nproc) BUILD_TIME_LOG="$GITHUB_WORKSPACE/build-reports/parallel.tsv" || \
+          make -j2 V=s BUILD_TIME_LOG="$GITHUB_WORKSPACE/build-reports/parallel.tsv" || \
             make -j1 V=s BUILD_TIME_LOG="$GITHUB_WORKSPACE/build-reports/serial.tsv"
 
       - name: Collect Build Reports
